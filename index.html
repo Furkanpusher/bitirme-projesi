@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlideMakerKKU — Video to Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0f;
+    --surface: #18181b;
+    --surface2: #242428;
+    --border: #2e2e33;
+    --accent: #e8ff6a;
+    --accent-dim: rgba(232,255,106,0.12);
+    --text: #f0f0ee;
+    --muted: #7a7a82;
+    --danger: #ff5f5f;
+    --radius: 10px;
+    --font-display: 'Fraunces', serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 28px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(232,255,106,0.3);
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  main {
+    flex: 1;
+    padding: 48px 40px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .upload-section { margin-bottom: 48px; }
+
+  .section-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 52px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drop-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,255,106,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drop-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drop-icon svg { stroke: var(--accent); }
+
+  .drop-text { font-size: 0.88rem; color: var(--muted); }
+  .drop-text strong { color: var(--text); font-weight: 400; }
+
+  .file-info {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+  }
+
+  .file-info.visible { display: flex; }
+  .file-info .fname { color: var(--text); }
+  .file-info .fsize { color: var(--muted); }
+
+  .controls-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .field select,
+  .field input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 8px 12px;
+    border-radius: 7px;
+    outline: none;
+    appearance: none;
+    transition: border-color 0.15s;
+    min-width: 140px;
+  }
+
+  .field select:focus,
+  .field input[type="number"]:focus { border-color: var(--accent); }
+
+  .btn-generate {
+    background: var(--accent);
+    color: #0e0e0f;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
+  .btn-generate:hover { opacity: 0.88; }
+  .btn-generate:active { transform: scale(0.97); }
+  .btn-generate:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .progress-bar-wrap {
+    display: none;
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    height: 4px;
+  }
+
+  .progress-bar-wrap.visible { display: block; }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 6px;
+  }
+
+  .progress-label {
+    display: none;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .progress-label.visible { display: block; }
+
+  .slides-section { display: none; }
+  .slides-section.visible { display: block; }
+
+  .slides-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .slide-count { font-size: 0.72rem; color: var(--muted); }
+  .slide-count strong { color: var(--accent); }
+
+  .btn-download {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 8px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-download:hover { border-color: var(--accent); color: var(--accent); }
+
+  .slides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .slide-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: slideIn 0.3s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-card:hover .slide-delete { opacity: 1; }
+
+  .slide-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .slide-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    background: rgba(14,14,15,0.85);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+    font-size: 12px;
+    color: var(--danger);
+    line-height: 1;
+  }
+
+  .slide-delete:hover {
+    background: rgba(255,95,95,0.15);
+    border-color: var(--danger);
+    opacity: 1 !important;
+  }
+
+  .slide-meta {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .slide-num { font-size: 0.68rem; color: var(--muted); }
+
+  .slide-title {
+    font-size: 0.78rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+
+  .slide-card.removing {
+    animation: slideOut 0.25s ease forwards;
+  }
+
+  @keyframes slideOut {
+    to { opacity: 0; transform: scale(0.92); }
+  }
+
+  .empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 48px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .empty-state.visible { display: flex; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Slide<span>Maker</span></div>
+  <div class="badge">KKU</div>
+</header>
+
+<main>
+
+  <div class="upload-section">
+    <div class="section-label">Source Video</div>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="video/mp4,video/*">
+      <div class="drop-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="drop-text"><strong>Drop your .mp4 here</strong> or click to browse</div>
+      <div class="drop-text" style="font-size:0.72rem;">MP4, MOV, AVI — up to 2GB</div>
+    </div>
+
+    <div class="file-info" id="fileInfo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+      </svg>
+      <span class="fname" id="fileName">—</span>
+      <span class="fsize" id="fileSize">—</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="field">
+        <label>Slide Layout</label>
+        <select id="layoutSelect">
+          <option>16:9 Widescreen</option>
+          <option>4:3 Standard</option>
+          <option>A4 Portrait</option>
+        </select>
+      </div>
+      
+      <div class="field">
+       
+      </div>
+      <button class="btn-generate" id="generateBtn" disabled>Generate Slides →</button>
+    </div>
+
+    <div class="progress-bar-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">Analyzing video frames...</div>
+  </div>
+
+  <div class="slides-section" id="slidesSection">
+    <div class="slides-header">
+      <div>
+        <div class="section-label">Generated Slides</div>
+        <div class="slide-count" id="slideCount"><strong>0</strong> slides</div>
+      </div>
+      <button class="btn-download" id="downloadBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export .pptx
+      </button>
+    </div>
+
+    <div class="slides-grid" id="slidesGrid"></div>
+    <div class="empty-state" id="emptyState">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+      All slides removed. Generate again to start fresh.
+    </div>
+  </div>
+
+</main>
+
+<script>
+const dropZone     = document.getElementById('dropZone');
+const fileInput    = document.getElementById('fileInput');
+const fileInfo     = document.getElementById('fileInfo');
+const fileName     = document.getElementById('fileName');
+const fileSize     = document.getElementById('fileSize');
+const generateBtn  = document.getElementById('generateBtn');
+const progressWrap = document.getElementById('progressWrap');
+const progressBar  = document.getElementById('progressBar');
+const progressLabel= document.getElementById('progressLabel');
+const slidesSection= document.getElementById('slidesSection');
+const slidesGrid   = document.getElementById('slidesGrid');
+const slideCount   = document.getElementById('slideCount');
+const emptyState   = document.getElementById('emptyState');
+const downloadBtn  = document.getElementById('downloadBtn');
+
+let currentFile      = null;
+let currentSlides    = [];
+let currentVideoPath = null;
+
+// ── Drag & Drop ──────────────────────────────────────
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('drag-over');
+});
+
+dropZone.addEventListener('dragleave', () => {
+  dropZone.classList.remove('drag-over');
+});
+
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFile(f);
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+
+function handleFile(file) {
+  currentFile = file;
+  fileName.textContent = file.name;
+  fileSize.textContent = formatBytes(file.size);
+  fileInfo.classList.add('visible');
+  generateBtn.disabled = false;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024)        return bytes + ' B';
+  if (bytes < 1048576)     return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ── Slide count ──────────────────────────────────────
+function updateSlideCount() {
+  slideCount.innerHTML = `<strong>${currentSlides.length}</strong> slides — click × to remove`;
+  emptyState.classList.toggle('visible', currentSlides.length === 0);
+}
+
+// ── Remove slide ─────────────────────────────────────
+function removeSlide(slideId) {
+  const card = document.querySelector(`[data-slide-id="${slideId}"]`);
+  if (!card) return;
+  card.classList.add('removing');
+  setTimeout(() => {
+    currentSlides = currentSlides.filter(s => s.slide_id !== slideId);
+    card.remove();
+    updateSlideCount();
+  }, 250);
+}
+window.removeSlide = removeSlide;
+
+// ── Render slides ────────────────────────────────────
+function renderSlides(previews) {
+  currentSlides = [...previews];
+  slidesGrid.innerHTML = '';
+  updateSlideCount();
+
+  previews.forEach((slide, index) => {
+    const card = document.createElement('div');
+    card.className   = 'slide-card';
+    card.dataset.slideId = slide.slide_id;
+    card.dataset.frameId = slide.frame_id;
+
+    // URL'yi relative bırak — Flask zaten aynı origin'den serve ediyor
+    const imgSrc = slide.url;
+
+    card.innerHTML = `
+      <div class="slide-thumb">
+        <div class="slide-delete" onclick="removeSlide(${slide.slide_id})">✕</div>
+        <img src="${imgSrc}" alt="slide ${index + 1}" loading="lazy">
+      </div>
+      <div class="slide-meta">
+        <span class="slide-num">Frame ${slide.frame_id}</span>
+        <span class="slide-title">Slide ${index + 1}</span>
+      </div>
+    `;
+
+    slidesGrid.appendChild(card);
+  });
+}
+
+// ── Generate ─────────────────────────────────────────
+generateBtn.addEventListener('click', async () => {
+  if (!currentFile) return;
+
+  currentSlides = [];
+  slidesGrid.innerHTML = '';
+  slidesSection.classList.remove('visible');
+  progressWrap.classList.add('visible');
+  progressLabel.classList.add('visible');
+  progressLabel.style.color = '';
+  progressBar.style.width = '10%';
+  progressLabel.textContent = 'Video yükleniyor...';
+  generateBtn.disabled = true;
+
+  const formData = new FormData();
+  formData.append('video', currentFile);
+
+  try {
+    // Relative URL — Flask ile aynı sunucudan çalışıyor
+    const response = await fetch('/generate', {
+      method: 'POST',
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Sunucu hatası: ${response.status}`);
+    }
+
+    const reader  = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split(/\r?\n\r?\n/);
+      buffer = parts.pop();  // son incomplete chunk'ı sakla
+
+      for (const part of parts) {
+        if (!part.startsWith('data: ')) continue;
+
+        let payload;
+        try {
+          payload = JSON.parse(part.substring(6));
+        } catch {
+          continue;
+        }
+
+        if (payload.type === 'log') {
+          progressLabel.textContent = payload.msg;
+          const w = parseInt(progressBar.style.width) || 10;
+          if (w < 85) progressBar.style.width = (w + 15) + '%';
+        }
+
+        else if (payload.type === 'done') {
+          progressBar.style.width = '100%';
+          progressLabel.textContent = '✓ İşlem tamamlandı';
+          progressLabel.style.color = 'var(--accent)';
+
+          currentVideoPath = payload.payload.video_path;
+          renderSlides(payload.payload.previews);
+          slidesSection.classList.add('visible');
+        }
+
+        else if (payload.type === 'error') {
+          throw new Error(payload.msg);
+        }
+      }
+    }
+
+  } catch (err) {
+    console.error(err);
+    progressLabel.textContent = '✗ Hata: ' + err.message;
+    progressLabel.style.color = 'var(--danger)';
+  } finally {
+    generateBtn.disabled = false;
+  }
+});
+
+// ── Export PPTX ──────────────────────────────────────
+downloadBtn.addEventListener('click', async () => {
+  if (currentSlides.length === 0) {
+    alert('En az bir slide gerekli.');
+    return;
+  }
+
+  downloadBtn.disabled  = true;
+  downloadBtn.textContent = 'Hazırlanıyor...';
+
+  try {
+    const frameIds = currentSlides.map(s => s.frame_id);
+
+    const response = await fetch('/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        video_path: currentVideoPath,
+        frame_ids:  frameIds
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Export başarısız');
+    }
+
+    // Direkt indirme — relative URL
+    window.location.href = result.download_url;
+
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    downloadBtn.disabled = false;
+    downloadBtn.innerHTML = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Export .pptx
+    `;
+  }
+});
+</script>
+</body>
+</html>
